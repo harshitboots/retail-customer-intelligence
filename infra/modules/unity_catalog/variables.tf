@@ -30,3 +30,9 @@ variable "schemas" {
     monitoring = "Quality, drift, alerts and release manifests"
   }
 }
+
+variable "catalog_grants" {
+  type        = map(list(string))
+  description = "Principal (application ID, user or group) => catalog-level privileges. Authoritative: anything not listed is revoked."
+  default     = {}
+}

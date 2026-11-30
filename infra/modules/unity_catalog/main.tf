@@ -76,3 +76,17 @@ resource "databricks_volume" "landing" {
 
   depends_on = [databricks_external_location.landing]
 }
+
+# ---------- Data access: catalog-level grants (inherited by schemas, tables, volumes, models) ----------
+resource "databricks_grants" "catalog" {
+  count   = length(var.catalog_grants) > 0 ? 1 : 0
+  catalog = databricks_catalog.this.name
+
+  dynamic "grant" {
+    for_each = var.catalog_grants
+    content {
+      principal  = grant.key
+      privileges = grant.value
+    }
+  }
+}
