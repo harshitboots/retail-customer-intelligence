@@ -130,3 +130,11 @@ CREATE EXTERNAL VOLUME IF NOT EXISTS raw.landing
 - [ ] Move catalog ownership from my user to a group or service principal.
 - [ ] Once Prod exists, move the full raw files to Prod's landing area and keep only the deterministic customer sample in Dev.
 - [ ] Codify sections 2–5 in Terraform, change the `managed_by` tag to `terraform`, and reuse for Staging and Prod.
+
+
+## 7. prod details 
+	| Dev | Staging | Prod
+---|---|---|---
+Workspace	| adb-7405606371135349.9 | adb-7405614495172407.7 | adb-7405616309824361.1
+Lake	| stretailmlopsdev7128 | stretailmlopsstagingvn60 | stretailmlopsprod9y5r
+Connector	| ac-retail-mlops-dev | ac-retail-mlops-staging | ac-retail-mlops-prod
