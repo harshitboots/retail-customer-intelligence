@@ -8,6 +8,9 @@ locals {
   sp_deploy     = "9ed26fe7-9b77-4b88-999a-26b4fd9c9f55"
   sp_prod_train = "f97b1dde-218b-41cd-95a0-6541f2e3e1c5"
   sp_prod_score = "0501d46d-97a0-42b0-b2f9-333b3c608ae1"
+
+  # Account-level group for human developers
+  developers = "retail-mlops-developers"
 }
 
 module "environment" {
@@ -42,5 +45,8 @@ module "unity_catalog" {
 
     # Scoring identity: use features and models, write predictions and monitoring tables
     (local.sp_prod_score) = ["USE_CATALOG", "USE_SCHEMA", "SELECT", "EXECUTE", "MODIFY", "CREATE_TABLE"]
+
+    # Developers: READ-ONLY on Prod (EDA and training in Dev read Prod data)
+    (local.developers) = ["USE_CATALOG", "USE_SCHEMA", "BROWSE", "SELECT", "READ_VOLUME"]
   }
 }
