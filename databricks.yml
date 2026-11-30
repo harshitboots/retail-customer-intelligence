@@ -15,6 +15,7 @@ variables:
     description: Environment name (dev, staging, prod)
 
 targets:
+  # Developers deploy to Dev themselves (Git folder or CLI), as themselves.
   dev:
     mode: development
     default: true
@@ -24,4 +25,27 @@ targets:
       catalog: retail_ml_dev
       env: dev
 
-  # staging and prod targets are added once those workspaces exist
+  # Deployed by the CD pipeline on every merge to main. Runs as the deploy identity.
+  staging:
+    mode: production
+    workspace:
+      host: https://adb-7405614495172407.7.azuredatabricks.net
+      root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
+    run_as:
+      service_principal_name: 9ed26fe7-9b77-4b88-999a-26b4fd9c9f55 # sp-retail-mlops-deploy
+    variables:
+      catalog: retail_ml_staging
+      env: staging
+
+  # Deployed by the CD pipeline from a v* release tag, after manual approval.
+  # Jobs run as the Prod training identity unless a job overrides run_as (e.g. scoring).
+  prod:
+    mode: production
+    workspace:
+      host: https://adb-7405616309824361.1.azuredatabricks.net
+      root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
+    run_as:
+      service_principal_name: f97b1dde-218b-41cd-95a0-6541f2e3e1c5 # sp-retail-mlops-prod-train
+    variables:
+      catalog: retail_ml_prod
+      env: prod

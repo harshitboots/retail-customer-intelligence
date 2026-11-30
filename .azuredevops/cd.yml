@@ -1,0 +1,48 @@
+# CD - deploys the bundle.
+#   merge to main      -> Staging (automatic)
+#   tag v* (on main)   -> Prod (waits for approval on the 'prod' environment)
+
+trigger:
+  branches:
+    include:
+      - main
+  tags:
+    include:
+      - v*
+
+pr: none
+
+pool:
+  vmImage: ubuntu-latest
+
+stages:
+  - stage: staging
+    displayName: Deploy to Staging
+    condition: eq(variables['Build.SourceBranch'], 'refs/heads/main')
+    jobs:
+      - deployment: deploy_staging
+        displayName: Bundle deploy (staging)
+        environment: staging
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - template: templates/bundle-deploy.yml
+                  parameters:
+                    target: staging
+
+  - stage: prod
+    displayName: Deploy to Prod
+    dependsOn: []
+    condition: startsWith(variables['Build.SourceBranch'], 'refs/tags/v')
+    jobs:
+      - deployment: deploy_prod
+        displayName: Bundle deploy (prod)
+        environment: prod
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - template: templates/bundle-deploy.yml
+                  parameters:
+                    target: prod

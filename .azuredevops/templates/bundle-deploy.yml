@@ -1,0 +1,35 @@
+# Reusable steps: install a pinned Databricks CLI, then validate, deploy and smoke-test one bundle target.
+# Authentication: the AzureCLI task signs in as sp-retail-mlops-deploy through workload identity
+# federation (no secrets); the Databricks CLI reuses that Azure CLI login.
+
+parameters:
+  - name: target
+    type: string
+  - name: cliVersion
+    type: string
+    default: "1.28.0"
+
+steps:
+  - checkout: self
+
+  - script: |
+      set -e
+      curl -fsSL -o /tmp/databricks.zip \
+        https://github.com/databricks/cli/releases/download/v${{ parameters.cliVersion }}/databricks_cli_${{ parameters.cliVersion }}_linux_amd64.zip
+      sudo unzip -o -q /tmp/databricks.zip -d /usr/local/bin
+      databricks --version
+    displayName: Install Databricks CLI ${{ parameters.cliVersion }}
+
+  - task: AzureCLI@2
+    displayName: Validate, deploy and smoke test (${{ parameters.target }})
+    inputs:
+      azureSubscription: sc-retail-mlops-deploy
+      scriptType: bash
+      scriptLocation: inlineScript
+      inlineScript: |
+        set -e
+        export DATABRICKS_AUTH_TYPE=azure-cli
+        echo "Deploying commit $(Build.SourceVersion) to ${{ parameters.target }}"
+        databricks bundle validate -t ${{ parameters.target }}
+        databricks bundle deploy   -t ${{ parameters.target }}
+        databricks bundle run      -t ${{ parameters.target }} smoke_test
