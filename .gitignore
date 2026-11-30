@@ -5,3 +5,12 @@ __pycache__/
 !.env.example
 .databricks/
 data/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+*.tfvars
+!*.tfvars.example
