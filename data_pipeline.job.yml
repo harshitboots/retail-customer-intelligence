@@ -1,0 +1,27 @@
+resources:
+  jobs:
+    data_pipeline:
+      name: data_pipeline
+      description: Raw REES46 files -> Bronze (contract, lineage, checksum) -> Silver (validated, quarantined).
+      tags:
+        project: retail-customer-intelligence
+        env: ${var.env}
+        layer: bronze-silver
+      tasks:
+        - task_key: bronze_ingest
+          notebook_task:
+            notebook_path: ../notebooks/02_bronze_ingest.ipynb
+            base_parameters:
+              catalog: ${var.catalog}
+              source_catalog: ${var.source_catalog}
+              file_pattern: ${var.bronze_file_pattern}
+              run_id: "{{job.run_id}}"
+
+        - task_key: silver_events
+          depends_on:
+            - task_key: bronze_ingest
+          notebook_task:
+            notebook_path: ../notebooks/03_silver_events.ipynb
+            base_parameters:
+              catalog: ${var.catalog}
+              run_id: "{{job.run_id}}"

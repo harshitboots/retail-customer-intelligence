@@ -13,6 +13,12 @@ variables:
     description: Unity Catalog catalog for this environment
   env:
     description: Environment name (dev, staging, prod)
+  source_catalog:
+    description: Catalog holding the raw landing volume (Prod is the single source of truth)
+    default: retail_ml_prod
+  bronze_file_pattern:
+    description: Which landed files Bronze ingests (Dev and Staging use one month to stay fast)
+    default: "*.csv.gz"
 
 targets:
   # Developers deploy to Dev themselves (Git folder or CLI), as themselves.
@@ -24,6 +30,7 @@ targets:
     variables:
       catalog: retail_ml_dev
       env: dev
+      bronze_file_pattern: 2019-Oct.csv.gz
 
   # Deployed by the CD pipeline on every merge to main. Runs as the deploy identity.
   staging:
@@ -36,6 +43,7 @@ targets:
     variables:
       catalog: retail_ml_staging
       env: staging
+      bronze_file_pattern: 2019-Oct.csv.gz
 
   # Deployed by the CD pipeline from a v* release tag, after manual approval.
   # Jobs run as the Prod training identity unless a job overrides run_as (e.g. scoring).

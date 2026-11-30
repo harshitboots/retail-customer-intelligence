@@ -33,3 +33,16 @@ steps:
         databricks bundle validate -t ${{ parameters.target }}
         databricks bundle deploy   -t ${{ parameters.target }}
         databricks bundle run      -t ${{ parameters.target }} smoke_test
+
+  - ${{ if eq(parameters.target, 'staging') }}:
+    - task: AzureCLI@2
+      displayName: Integration test - run data pipeline on one month (staging)
+      timeoutInMinutes: 45
+      inputs:
+        azureSubscription: sc-retail-mlops-deploy
+        scriptType: bash
+        scriptLocation: inlineScript
+        inlineScript: |
+          set -e
+          export DATABRICKS_AUTH_TYPE=azure-cli
+          databricks bundle run -t staging data_pipeline
