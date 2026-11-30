@@ -1,0 +1,27 @@
+# Retail Customer Intelligence - Databricks Asset Bundle
+# Workloads only (jobs, pipelines, models, endpoints).
+# Platform resources (workspaces, storage, catalogs, grants) live in infra/ (Terraform).
+
+bundle:
+  name: retail-customer-intelligence
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Unity Catalog catalog for this environment
+  env:
+    description: Environment name (dev, staging, prod)
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host: https://adb-7405606371135349.9.azuredatabricks.net
+    variables:
+      catalog: retail_ml_dev
+      env: dev
+
+  # staging and prod targets are added once those workspaces exist

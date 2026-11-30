@@ -1,0 +1,56 @@
+# CI - runs on every PR to main and every push to main.
+# No cloud credentials: lint, unit tests, Terraform static checks, bundle config tests.
+
+trigger:
+  branches:
+    include:
+      - main
+
+pr:
+  branches:
+    include:
+      - main
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  PYTHON_VERSION: "3.11"
+
+stages:
+  - stage: ci
+    displayName: Continuous integration
+    jobs:
+      - job: python
+        displayName: Python lint and tests
+        steps:
+          - task: UsePythonVersion@0
+            inputs:
+              versionSpec: $(PYTHON_VERSION)
+          - script: pip install -r requirements-dev.txt
+            displayName: Install dev dependencies
+          - script: ruff check src tests
+            displayName: Ruff lint
+          - script: pytest -q --junitxml=test-results.xml
+            displayName: Pytest
+          - task: PublishTestResults@2
+            condition: succeededOrFailed()
+            inputs:
+              testResultsFiles: test-results.xml
+              testRunTitle: Unit tests
+
+      - job: terraform
+        displayName: Terraform static checks
+        steps:
+          - script: terraform version
+            displayName: Terraform version
+          - script: terraform fmt -check -recursive infra
+            displayName: Terraform fmt check
+          - script: |
+              set -e
+              for dir in infra/bootstrap infra/envs/dev; do
+                echo "Validating $dir"
+                terraform -chdir=$dir init -backend=false -input=false
+                terraform -chdir=$dir validate
+              done
+            displayName: Terraform validate
