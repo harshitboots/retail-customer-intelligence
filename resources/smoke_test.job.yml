@@ -1,0 +1,22 @@
+resources:
+  jobs:
+    smoke_test:
+      name: smoke_test
+      description: First milestone - proves bundle deploy, run identity and catalog write access.
+      tags:
+        project: retail-customer-intelligence
+        env: ${var.env}
+      tasks:
+        - task_key: write_smoke_row
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/jobs/smoke_test.py
+            parameters:
+              - --catalog
+              - ${var.catalog}
+              - --env
+              - ${var.env}
+      environments:
+        - environment_key: default
+          spec:
+            client: "2"
