@@ -1,0 +1,5 @@
+subscription_id = "<your-subscription-id>"
+
+# TEMPORARY: your object ID, only for the one-off initial raw data load into Prod landing.
+# Remove it after the load and re-apply, so no human can write to Prod storage.
+data_admin_object_ids = ["<your-entra-user-object-id>"]

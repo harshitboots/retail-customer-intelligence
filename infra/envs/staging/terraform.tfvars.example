@@ -1,0 +1,4 @@
+subscription_id = "<your-subscription-id>"
+
+# Staging data is produced by pipelines (frozen integration dataset), so no human data admins.
+data_admin_object_ids = []

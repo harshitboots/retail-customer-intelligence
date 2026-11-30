@@ -54,7 +54,7 @@ stages:
             displayName: Terraform fmt check
           - script: |
               set -e
-              for dir in infra/bootstrap infra/envs/dev; do
+              for dir in infra/bootstrap infra/envs/dev infra/envs/staging infra/envs/prod; do
                 echo "Validating $dir"
                 terraform -chdir=$dir init -backend=false -input=false
                 terraform -chdir=$dir validate
