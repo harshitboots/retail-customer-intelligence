@@ -16,6 +16,7 @@ pool:
 
 variables:
   PYTHON_VERSION: "3.11"
+  TERRAFORM_VERSION: "1.17.2"
 
 stages:
   - stage: ci
@@ -42,8 +43,13 @@ stages:
       - job: terraform
         displayName: Terraform static checks
         steps:
-          - script: terraform version
-            displayName: Terraform version
+          - script: |
+              set -e
+              curl -fsSL -o /tmp/terraform.zip \
+                https://releases.hashicorp.com/terraform/$(TERRAFORM_VERSION)/terraform_$(TERRAFORM_VERSION)_linux_amd64.zip
+              sudo unzip -o -q /tmp/terraform.zip -d /usr/local/bin
+              terraform version
+            displayName: Install Terraform $(TERRAFORM_VERSION)
           - script: terraform fmt -check -recursive infra
             displayName: Terraform fmt check
           - script: |
