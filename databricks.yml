@@ -70,3 +70,8 @@ targets:
       env: prod
       silver_catalog: retail_ml_prod
       features_catalog: retail_ml_prod
+    resources:
+      jobs:
+        weekly_cycle:
+          run_as:
+            service_principal_name: 0501d46d-97a0-42b0-b2f9-333b3c608ae1 # sp-retail-mlops-prod-score

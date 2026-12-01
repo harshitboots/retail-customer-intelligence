@@ -1,0 +1,24 @@
+resources:
+  jobs:
+    weekly_cycle:
+      name: weekly_cycle
+      description: Score with the Champion, evaluate matured labels, measure drift, raise alerts (simulated clock for replay).
+      tags:
+        project: retail-customer-intelligence
+        env: ${var.env}
+        layer: scoring-monitoring
+      parameters:
+        - name: simulated_now
+          default: "2020-03-02"
+        - name: simulate_through
+          default: ""
+      tasks:
+        - task_key: weekly_cycle
+          notebook_task:
+            notebook_path: ../notebooks/07_weekly_cycle.ipynb
+            base_parameters:
+              catalog: ${var.catalog}
+              features_catalog: ${var.features_catalog}
+              simulated_now: "{{job.parameters.simulated_now}}"
+              simulate_through: "{{job.parameters.simulate_through}}"
+              run_id: "{{job.run_id}}"

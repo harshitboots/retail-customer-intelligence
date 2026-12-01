@@ -78,3 +78,9 @@ gates:
   must_beat: recency_baseline
   min_gain_ci_low: 0.0             # holdout gain vs baseline: lower 95% bound must be > 0
   reproducibility_tolerance: 0.005 # Prod holdout precision@10% must match Dev within this
+
+monitoring:
+  quality_min_ratio_to_dev: 0.85    # alert if matured precision@10% < 85% of the Dev holdout value
+  psi_threshold: 0.2                # alert if a feature/score distribution shifts more than this
+  drift_features: [recency_days, occasions_30d, spend_30d, views_30d, carts_30d]
+  reference_weeks: ['2020-02-17', '2020-02-24']
