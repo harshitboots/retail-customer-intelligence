@@ -29,20 +29,27 @@ steps:
       inlineScript: |
         set -e
         export DATABRICKS_AUTH_TYPE=azure-cli
+        export BUNDLE_VAR_release_id="$(Build.SourceBranchName)"
         echo "Deploying commit $(Build.SourceVersion) to ${{ parameters.target }}"
         databricks bundle validate -t ${{ parameters.target }}
         databricks bundle deploy   -t ${{ parameters.target }}
         databricks bundle run      -t ${{ parameters.target }} smoke_test
 
-  - ${{ if eq(parameters.target, 'staging') }}:
-    - task: AzureCLI@2
-      displayName: Integration test - run data pipeline on one month (staging)
-      timeoutInMinutes: 45
-      inputs:
-        azureSubscription: sc-retail-mlops-deploy
-        scriptType: bash
-        scriptLocation: inlineScript
-        inlineScript: |
-          set -e
-          export DATABRICKS_AUTH_TYPE=azure-cli
+  - task: AzureCLI@2
+    displayName: Run pipelines (${{ parameters.target }})
+    timeoutInMinutes: 90
+    inputs:
+      azureSubscription: sc-retail-mlops-deploy
+      scriptType: bash
+      scriptLocation: inlineScript
+      inlineScript: |
+        set -e
+        export DATABRICKS_AUTH_TYPE=azure-cli
+        export BUNDLE_VAR_release_id="$(Build.SourceBranchName)"
+        if [ "${{ parameters.target }}" = "staging" ]; then
+          echo "Integration test: data pipeline on one month"
           databricks bundle run -t staging data_pipeline
+        fi
+        echo "Train, gate, register, promote"
+        databricks bundle run -t ${{ parameters.target }} training
+  

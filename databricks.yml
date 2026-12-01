@@ -21,6 +21,11 @@ variables:
     default: "*.csv.gz"
   silver_catalog:
     description: Where features read clean events (Dev uses full Prod Silver; Staging its own one-month Silver)
+  features_catalog:
+    description: Where training reads features (Staging tests on full Prod features)
+  release_id:
+    description: Release identifier, set by the CD pipeline from the tag (v0.x.y)
+    default: dev-local
 
 targets:
   # Developers deploy to Dev themselves (Git folder or CLI), as themselves.
@@ -34,6 +39,7 @@ targets:
       env: dev
       bronze_file_pattern: 2019-Oct.csv.gz
       silver_catalog: retail_ml_prod
+      features_catalog: retail_ml_dev
 
   # Deployed by the CD pipeline on every merge to main. Runs as the deploy identity.
   staging:
@@ -48,6 +54,7 @@ targets:
       env: staging
       bronze_file_pattern: 2019-Oct.csv.gz
       silver_catalog: retail_ml_staging
+      features_catalog: retail_ml_prod
 
   # Deployed by the CD pipeline from a v* release tag, after manual approval.
   # Jobs run as the Prod training identity unless a job overrides run_as (e.g. scoring).
@@ -62,3 +69,4 @@ targets:
       catalog: retail_ml_prod
       env: prod
       silver_catalog: retail_ml_prod
+      features_catalog: retail_ml_prod

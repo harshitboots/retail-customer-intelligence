@@ -1,0 +1,21 @@
+resources:
+  jobs:
+    training:
+      name: training
+      description: Retrain from config/model.yml, gate (beats baseline + reproducibility), register, promote, record release.
+      tags:
+        project: retail-customer-intelligence
+        env: ${var.env}
+        layer: training
+      timeout_seconds: 5400
+      tasks:
+        - task_key: train_register
+          notebook_task:
+            notebook_path: ../notebooks/06_train_register.ipynb
+            base_parameters:
+              catalog: ${var.catalog}
+              features_catalog: ${var.features_catalog}
+              run_id: "{{job.run_id}}"
+              git_sha: ${bundle.git.commit}
+              release_id: ${var.release_id}
+              promote: "true"

@@ -21,10 +21,60 @@ data:
     horizon_days: 14
     pending_until: label window fully covered by data
 
-# Filled in Part 5, after Dev experiments: splits, algorithm, params, seed, Dev metrics.
-training: {}
+# Frozen from Dev experiment (notebook 05, winner xgb_3). Prod retrains exactly this.
+training:
+  algorithm: xgboost
+  params:
+    max_depth: 6
+    n_estimators: 200
+    learning_rate: 0.1
+    subsample: 0.8
+    colsample_bytree: 0.8
+    min_child_weight: 5
+    tree_method: hist
+    random_state: 42
+    n_jobs: 4
+  features:
+  - recency_days
+  - occasions_30d
+  - occasions_7d
+  - spend_30d
+  - purchase_items_30d
+  - views_30d
+  - views_7d
+  - carts_30d
+  - sessions_30d
+  - active_days_30d
+  - distinct_categories_30d
+  - distinct_brands_30d
+  - avg_occasion_spend_30d
+  - cart_to_purchase_30d
+  - activity_trend_7v23
+  splits:
+    train:
+    - '2019-11-04'
+    - '2019-12-30'
+    validation:
+    - '2020-01-20'
+    - '2020-01-27'
+    holdout:
+    - '2020-02-17'
+    - '2020-02-24'
+  train_sample_pct: 40
+  seed: 42
+  dev_metrics:
+    validation_precision_at_10pct: 0.50727
+    holdout_precision_at_10pct: 0.52567
+    holdout_baseline_precision_at_10pct: 0.35568
+    holdout_pr_auc: 0.43471
+    holdout_gain_ci95:
+    - 0.16587
+    - 0.17477
+    feature_table_version: 6
 
 gates:
   primary_metric: precision_at_10pct
   capacity: 0.10
   must_beat: recency_baseline
+  min_gain_ci_low: 0.0             # holdout gain vs baseline: lower 95% bound must be > 0
+  reproducibility_tolerance: 0.005 # Prod holdout precision@10% must match Dev within this
