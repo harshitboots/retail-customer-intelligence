@@ -48,7 +48,6 @@ steps:
         export BUNDLE_VAR_release_id="$(Build.SourceBranchName)"
         echo "Data pipeline: Bronze -> Silver -> Features (idempotent; rebuilds features for this release's code)"
         databricks bundle run -t ${{ parameters.target }} data_pipeline
-        fi
         echo "Train, gate, register, promote"
         databricks bundle run -t ${{ parameters.target }} training
   
