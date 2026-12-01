@@ -25,3 +25,12 @@ resources:
             base_parameters:
               catalog: ${var.catalog}
               run_id: "{{job.run_id}}"
+        - task_key: features_labels
+          depends_on:
+            - task_key: silver_events
+          notebook_task:
+            notebook_path: ../notebooks/04_features_labels.ipynb
+            base_parameters:
+              silver_catalog: ${var.silver_catalog}
+              catalog: ${var.catalog}
+              run_id: "{{job.run_id}}"

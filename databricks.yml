@@ -19,6 +19,8 @@ variables:
   bronze_file_pattern:
     description: Which landed files Bronze ingests (Dev and Staging use one month to stay fast)
     default: "*.csv.gz"
+  silver_catalog:
+    description: Where features read clean events (Dev uses full Prod Silver; Staging its own one-month Silver)
 
 targets:
   # Developers deploy to Dev themselves (Git folder or CLI), as themselves.
@@ -31,6 +33,7 @@ targets:
       catalog: retail_ml_dev
       env: dev
       bronze_file_pattern: 2019-Oct.csv.gz
+      silver_catalog: retail_ml_prod
 
   # Deployed by the CD pipeline on every merge to main. Runs as the deploy identity.
   staging:
@@ -44,6 +47,7 @@ targets:
       catalog: retail_ml_staging
       env: staging
       bronze_file_pattern: 2019-Oct.csv.gz
+      silver_catalog: retail_ml_staging
 
   # Deployed by the CD pipeline from a v* release tag, after manual approval.
   # Jobs run as the Prod training identity unless a job overrides run_as (e.g. scoring).
@@ -57,3 +61,4 @@ targets:
     variables:
       catalog: retail_ml_prod
       env: prod
+      silver_catalog: retail_ml_prod

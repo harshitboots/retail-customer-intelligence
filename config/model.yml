@@ -1,0 +1,30 @@
+# Model contract: everything that makes this model different from any other.
+# The platform (pipelines, gates, release, monitoring, agent) reads this file.
+model:
+  name: repeat_purchase_14d
+  owner: retail-data-science
+  problem: binary_classification
+  description: Rank recent buyers by likelihood of another purchase occasion in the next 14 days.
+
+data:
+  entity: user_id
+  cutoff_schedule: weekly_monday_00_utc
+  eligibility: at least one purchase occasion in the previous 30 days
+  feature_table:
+    name: features.customer_activity
+    lookup_key: user_id
+    timestamp_key: as_of_utc
+    version: v1
+  label:
+    table: features.labels_repeat_14d
+    column: label
+    horizon_days: 14
+    pending_until: label window fully covered by data
+
+# Filled in Part 5, after Dev experiments: splits, algorithm, params, seed, Dev metrics.
+training: {}
+
+gates:
+  primary_metric: precision_at_10pct
+  capacity: 0.10
+  must_beat: recency_baseline
